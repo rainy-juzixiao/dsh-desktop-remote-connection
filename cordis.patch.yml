@@ -1,0 +1,18 @@
+# Desktop Remote Connection — opt-in LAN entry for the built-in Remote
+# Connection service. The plugin only activates in the Desktop profile.
+#
+# Optional settings (the values below are the defaults):
+#   host: auto          pick a private, non-virtual LAN IPv4 interface; or set
+#                       a concrete IPv4/IPv6 literal of a local network interface.
+#                       Explicit non-private addresses are an opt-in and are
+#                       flagged as exposed in the Settings panel and logs.
+#   port: 43721         TCP port for the LAN gateway (0 picks a free port, but
+#                       the login origin then changes on every restart)
+#
+# Edit this config block in the installed profile patch to override them.
+- insert:
+    - id: desktop-remote-connection
+      name: '@local/desktop-remote-connection'
+      config:
+        host: auto
+        port: 43721

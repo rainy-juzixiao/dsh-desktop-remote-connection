@@ -1,0 +1,115 @@
+# Version-driven build and release workflow.
+#
+# The version in package.json is the single source of truth. Every push to
+# main (and manual dispatch, or a matching v* tag push) builds the browser
+# module, validates the bundle, packages it, uploads workflow artifacts, and
+# creates/updates the GitHub Release v<version> with the tgz, zip and checksums.
+name: Build and release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Resolve version from package.json
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "JSON.parse(require('fs').readFileSync('package.json','utf8')).version")"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "package.json version is not SemVer: $VERSION" >&2
+            exit 1
+          fi
+          TAG="v$VERSION"
+          if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF_NAME}" != "$TAG" ]]; then
+            echo "Pushed tag ${GITHUB_REF_NAME} does not match package.json version (${TAG})" >&2
+            exit 1
+          fi
+          PRERELEASE=false
+          if [[ "$VERSION" == *-* ]]; then PRERELEASE=true; fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
+          echo "Resolved $TAG (prerelease=$PRERELEASE)"
+
+      - name: Build browser module
+        run: node scripts/build-client.mjs
+
+      - name: Verify committed client.js is up to date
+        run: git diff --exit-code -- client.js
+
+      - name: Validate manifest, locales and icon
+        run: node scripts/validate.mjs
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check index.js
+          node --check client.js
+
+      - name: Package versioned standalone plugin
+        id: package
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir -p dist stage
+          npm pack --ignore-scripts --pack-destination dist
+          TGZ_SRC="$(find dist -maxdepth 1 -name '*.tgz' -print -quit)"
+          test -n "$TGZ_SRC"
+          TGZ="dist/dsh-desktop-remote-connection-${VERSION}.tgz"
+          ZIP="dist/dsh-desktop-remote-connection-${VERSION}.zip"
+          mv "$TGZ_SRC" "$TGZ"
+          tar -xzf "$TGZ" -C stage
+          mv stage/package stage/dsh-desktop-remote-connection
+          (cd stage && zip -qr "../${ZIP}" dsh-desktop-remote-connection)
+          (cd dist && sha256sum "dsh-desktop-remote-connection-${VERSION}.tgz" "dsh-desktop-remote-connection-${VERSION}.zip" > SHA256SUMS.txt)
+          echo "tgz=$TGZ" >> "$GITHUB_OUTPUT"
+          echo "zip=$ZIP" >> "$GITHUB_OUTPUT"
+          cat dist/SHA256SUMS.txt
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dsh-desktop-remote-connection-${{ steps.version.outputs.version }}
+          path: |
+            ${{ steps.package.outputs.tgz }}
+            ${{ steps.package.outputs.zip }}
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+
+      - name: Create or update GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          prerelease: ${{ steps.version.outputs.prerelease == 'true' }}
+          files: |
+            ${{ steps.package.outputs.tgz }}
+            ${{ steps.package.outputs.zip }}
+            dist/SHA256SUMS.txt
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

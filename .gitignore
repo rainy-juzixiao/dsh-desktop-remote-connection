@@ -1,0 +1,7 @@
+# Build outputs (the GitHub workflow attaches these to the versioned release)
+dist/
+stage/
+
+# Local tooling
+node_modules/
+*.log

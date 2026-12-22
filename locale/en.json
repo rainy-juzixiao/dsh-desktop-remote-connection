@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Desktop Remote Connection",
+    "description": "Adds a Remote connection page to Settings in the Desktop app. It starts a LAN gateway to the built-in web server and uses the built-in Remote Connection and Device Hub services for QR login, login links, pairing requests, and the paired-device list. Open Settings → Remote connection on this desktop, then scan the QR code or open the shown address on another device on the same network. The gateway uses plain HTTP on a trusted local network, runs only while the plugin is enabled, and adds only its own LAN address to the connection trust list."
+  }
+}

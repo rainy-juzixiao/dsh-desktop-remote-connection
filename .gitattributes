@@ -1,0 +1,3 @@
+# Keep source, generated browser module, and workflow files LF on every OS so
+# the CI "committed client.js is up to date" check is deterministic.
+* text=auto eol=lf

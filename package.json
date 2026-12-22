@@ -1,0 +1,56 @@
+{
+  "name": "@local/desktop-remote-connection",
+  "version": "1.0.0",
+  "description": "Remote connection panel and LAN gateway for DeepSeek Harness Desktop: QR login, login links, device pairing, and paired-device management.",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rainy-juzixiao/dsh-desktop-remote-connection.git"
+  },
+  "homepage": "https://github.com/rainy-juzixiao/dsh-desktop-remote-connection#readme",
+  "bugs": {
+    "url": "https://github.com/rainy-juzixiao/dsh-desktop-remote-connection/issues"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "README.zh.md",
+    "VERIFICATION.md",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE",
+    "src",
+    "scripts",
+    "vendor/qrcode.js"
+  ],
+  "scripts": {
+    "build": "node scripts/build-client.mjs",
+    "validate": "node scripts/validate.mjs"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-remote-connection"
+      ]
+    }
+  }
+}
