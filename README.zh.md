@@ -4,7 +4,7 @@
 
 适用于 DeepSeek Harness 桌面端的独立插件。它在“设置”中加入可用的**远程连接**页面，并为内置的浏览器登录功能提供一个保持回环监听不变的局域网入口。
 
-面向 Windows 上的 DeepSeek Harness **0.4.1-alpha.1**。下方[验证记录](VERIFICATION.md)中的实机桌面检查是在 0.3.0-rc.4 上完成的；0.4.1-alpha.1 的迁移由自动化测试和包级检查覆盖。
+支持 Windows 上的 DeepSeek Harness **0.4.0-rc.2** 和 **0.4.1-alpha.1**。实机与包级验证见[验证记录](VERIFICATION.md)。
 
 ## 启用内容
 
@@ -21,7 +21,7 @@ DeepSeek Harness 已内置远程连接（Remote Connection）和设备目录（D
 
 ## 环境要求
 
-- DeepSeek Harness Desktop `0.4.1-alpha.1`（清单接受兼容的 `^0.4.1-alpha.1` 版本）。
+- DeepSeek Harness Desktop `0.4.0-rc.2` 或 `0.4.1-alpha.1`（清单接受兼容的 `^0.4.0-rc.2 || ^0.4.1-alpha.1` 版本）。
 - 另一台设备必须能够通过选定的 TCP 端口访问本机的局域网地址。插件不提供隧道、中继、NAT 穿透或 UPnP。
 - 如果另一台设备无法连接，请确认操作系统防火墙在专用网络上允许桌面程序或所选端口的入站连接。
 

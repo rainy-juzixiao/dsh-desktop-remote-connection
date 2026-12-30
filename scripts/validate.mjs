@@ -11,7 +11,7 @@ const pkg = JSON.parse(read('package.json'))
 
 if (pkg.name !== '@local/desktop-remote-connection') fail('unexpected package name')
 if (!/^1\.\d+\.\d+$/.test(pkg.version)) fail('unexpected package version')
-if (pkg.engines?.dsh !== '^0.4.1-alpha.1') fail('engines.dsh must be pinned to the tested release line')
+if (pkg.engines?.dsh !== '^0.4.0-rc.2 || ^0.4.1-alpha.1') fail('engines.dsh must match the tested release lines')
 for (const key of ['.', './client', './icon', './locale/*.json']) {
   if (typeof pkg.exports?.[key] !== 'string') fail(`missing export ${key}`)
 }
