@@ -2,6 +2,18 @@
 
 Environment: Windows, DeepSeek Harness Desktop `0.3.0-rc.4`, profile `desktop`, default model configuration in the development workspace. The Desktop Web listener stayed on `127.0.0.1:53683` (ephemeral loopback port chosen by DSH).
 
+## 0.4.1-alpha.1 migration checks
+
+The target release is DeepSeek Harness `0.4.1-alpha.1`. Live checks below are the original `0.3.0-rc.4` record; this migration was verified without changing the installed `0.4.0-rc.2` Desktop runtime.
+
+- Read the target upgrade guides: `agent-preset-select`, `cordis-bail-result`, `cordis-fiber-error`, `cordis-fiber-liveness`, `cordis-fiber-signal`, `deepseek-credential-sources`, `file-creation-mode`, `local-shell-providers`, and `pi-ai-1-12-model-catalog`.
+- Audited Host and Client. The plugin uses no removed deepseekAccount APIs, `ctx.plugin`, `CordisError`/`INACTIVE_EFFECT`, `fiber.uid`/`assertActive`, `isBailed`, `agentPresets.recompose`, shell-local providers, DSH filesystem writes, SSH hosts, pi-ai/OAR configuration, or tool-call annotation surface.
+- Migrated client service injections to colon-associated names `remote:deviceHub` and `remote:remoteConnection`; property access remains `scope.remote.remoteConnection`. Rebuilt `client.js` from `src/client.template.js`.
+- Updated `engines.dsh` and the manifest validator to `^0.4.1-alpha.1`.
+- `node scripts/build-client.mjs`, `node scripts/validate.mjs`, and syntax checks passed (102 English/Chinese UI strings; 13 package file patterns).
+- Package-level check against `@deepseek-ai/cordis@4.3.1-alpha.1` and `@deepseek-ai/dsh-client-connection@0.4.1-alpha.1`: the gateway advertised its LAN origin, added and removed its temporary authority in the live `trustedHosts` array while preserving an existing entry, restored `getAdvertisedUrl`, registered and removed the status route, and the new connection trust fence accepted the LAN authority.
+- The installed Desktop runtime used in this session remained `0.4.0-rc.2`; no live `0.4.1-alpha.1` Desktop UI session was performed. The new engine range intentionally blocks the bundle on `0.4.0-rc.2` until Desktop is updated.
+
 ## Exercised
 
 - **Bundle installation and activation**: installed in the `desktop` profile via `plugin_manager`; re-enabling the row recomposed the Host and Client halves. Live Config inspection showed the `include:desktop-remote-connection` entry, and the Client `settings.section` slot contained the active `desktop-remote-connection` occupant.

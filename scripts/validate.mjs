@@ -11,7 +11,7 @@ const pkg = JSON.parse(read('package.json'))
 
 if (pkg.name !== '@local/desktop-remote-connection') fail('unexpected package name')
 if (!/^1\.\d+\.\d+$/.test(pkg.version)) fail('unexpected package version')
-if (pkg.engines?.dsh !== '^0.3.0-rc.4') fail('engines.dsh must be pinned to the tested release line')
+if (pkg.engines?.dsh !== '^0.4.1-alpha.1') fail('engines.dsh must be pinned to the tested release line')
 for (const key of ['.', './client', './icon', './locale/*.json']) {
   if (typeof pkg.exports?.[key] !== 'string') fail(`missing export ${key}`)
 }
@@ -56,6 +56,12 @@ for (const key of enKeys) {
 }
 
 const client = read('client.js')
+const clientSource = read('src/client.template.js')
+for (const [name, source] of [['client template', clientSource], ['built client', client]]) {
+  if (!source.includes("inject: ['slots', 'locale', 'remote', 'remote:deviceHub']")) fail(`${name} must use the colon-associated remote:deviceHub key`)
+  if (!source.includes("ctx.inject(['remote:remoteConnection'],")) fail(`${name} must use the colon-associated remote:remoteConnection key`)
+  if (source.includes("'remote.deviceHub'") || source.includes("'remote.remoteConnection'")) fail(`${name} still uses a legacy dotted associated key`)
+}
 if (!client.includes('qrcode(0, \'M\')')) fail('client bundle is missing the local QR encoder')
 if (client.includes('__QRCODE_GENERATOR__')) fail('client bundle still has an unreplaced build marker')
 const host = read('index.js')

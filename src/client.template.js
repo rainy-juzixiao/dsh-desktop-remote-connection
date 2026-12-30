@@ -901,12 +901,12 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      inject: ['slots', 'locale', 'remote', 'remote.deviceHub'],
+      inject: ['slots', 'locale', 'remote', 'remote:deviceHub'],
       apply(ctx) {
         if (!('dshDesktop' in globalThis)) return
         ctx.effect(() => ctx.locale.register(NS, { en, zh }), 'desktop-remote-connection: dictionaries')
         const t = ctx.locale.bind(NS)
-        ctx.inject(['remote.remoteConnection'], (scope) => {
+        ctx.inject(['remote:remoteConnection'], (scope) => {
           const rc = scope.remote.remoteConnection
           const remote = scope.remote
           scope.slots.inject('settings.section', () => scope.slots.register({

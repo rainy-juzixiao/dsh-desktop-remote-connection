@@ -4,7 +4,7 @@
 
 A standalone DeepSeek Harness Desktop bundle that adds a working **Settings → Remote connection** page and a loopback-preserving LAN gateway for the built-in browser sign-in features.
 
-Tested against DeepSeek Harness **0.3.0-rc.4** on Windows.
+Targets DeepSeek Harness **0.4.1-alpha.1** on Windows. The live Desktop checks in [VERIFICATION.md](VERIFICATION.md) were run on 0.3.0-rc.4; the 0.4.1-alpha.1 migration is covered by automated and package-level checks.
 
 ## What it enables
 
@@ -21,7 +21,7 @@ All authentication, pairing decisions, QR redemption, cookies, device identity a
 
 ## Requirements
 
-- DeepSeek Harness Desktop `0.3.0-rc.4` (the manifest accepts compatible `^0.3.0-rc.4` releases).
+- DeepSeek Harness Desktop `0.4.1-alpha.1` (the manifest accepts compatible `^0.4.1-alpha.1` releases).
 - The other device must be able to reach this computer's LAN address on the chosen TCP port. No tunnel, relay, NAT traversal or UPnP is implemented.
 - The Desktop executable/or the chosen port must be allowed through the operating-system firewall on private networks if the other device cannot connect.
 
